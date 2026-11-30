@@ -26,10 +26,18 @@ const CARD = {
   title: '몸과 마음의<br>편안함을 위해',
   // layouts/index.html 의 히어로 <p>
   sub:   '증상 너머, 몸과 마음이<br>보내는 신호에 귀 기울입니다',
-  // 글자 덩어리와 사진 사이 (95px 에서 가장 안정적이었다 —
-  // 더 좁히면 둘이 붙어 보이고, 더 벌리면 양끝으로 갈라져 보인다)
-  gap:   95,
-  face:  210,          // 동그란 사진 지름
+  // 글자 덩어리와 사진 사이. 더 좁히면 둘이 붙어 보이고,
+  // 더 벌리면 양끝으로 갈라져 보인다(52·95·140·양끝을 그려 놓고 골랐다)
+  gap:   82,
+  face:  195,          // 동그란 사진 지름
+  // 글자 크기. 56·64·72·80 을 그려 놓고 72 를 골랐다 — 작은 카드에서
+  // 제목이 확실히 읽히면서 사진도 얼굴이 살아 있는 선이다.
+  // 더 키우면 사진이 180px 아래로 내려가 얼굴이 약해진다.
+  title_px: 72,
+  sub_px:   31,
+  tag_px:   24,
+  logo_px:  44,
+  row_gap:  26,        // 태그·제목·부제·로고 사이
   // 왼쪽부터 차례대로. assets/media/authors/card-<slug>.jpg 를 쓴다 —
   // 동그란 칸에 맞춰 미리 정사각으로 잘라 둔 사본이다
   faces: ['card-ryu-seokgyun.jpg', 'card-seok-seonhui.jpg'],
@@ -55,12 +63,13 @@ const html = () => `<!doctype html><html lang="ko"><head><meta charset="utf-8">
     background-image:linear-gradient(150deg,#DCF4F4 0%,#ECF9F9 62%,#FFFFFF 100%);
     display:flex;align-items:center;justify-content:center}
  .in{display:flex;align-items:center;gap:${CARD.gap}px}
- .L{display:flex;flex-direction:column;gap:24px;align-items:flex-start}
- .tag{font-size:21px;font-weight:600;color:#0F7A7E;background:#fff;
-      border:1px solid #C0FAE6;border-radius:9999px;padding:8px 20px;letter-spacing:-.5px}
- h1{font-size:56px;line-height:1.24;letter-spacing:-2px;color:#001E2B;font-weight:500;word-break:keep-all}
- .sub{font-size:25px;line-height:1.6;color:#39392F;letter-spacing:-.6px;word-break:keep-all}
- .logo{height:40px;opacity:.9}
+ .L{display:flex;flex-direction:column;gap:${CARD.row_gap}px;align-items:flex-start}
+ .tag{font-size:${CARD.tag_px}px;font-weight:600;color:#0F7A7E;background:#fff;
+      border:1px solid #C0FAE6;border-radius:9999px;letter-spacing:-.5px;
+      padding:${Math.round(CARD.tag_px*0.38)}px ${Math.round(CARD.tag_px*0.95)}px}
+ h1{font-size:${CARD.title_px}px;line-height:1.24;letter-spacing:-2px;color:#001E2B;font-weight:500;word-break:keep-all}
+ .sub{font-size:${CARD.sub_px}px;line-height:1.6;color:#39392F;letter-spacing:-.6px;word-break:keep-all}
+ .logo{height:${CARD.logo_px}px;opacity:.9}
  .R{display:flex;gap:18px}
  .face{width:${CARD.face}px;height:${CARD.face}px;border-radius:9999px;object-fit:cover;
        border:5px solid #fff;box-shadow:0 3px 16px rgba(0,30,43,.18);flex:0 0 auto}
@@ -100,15 +109,16 @@ const html = () => `<!doctype html><html lang="ko"><head><meta charset="utf-8">
 
   /* 글꼴을 못 받으면 대체 글꼴로 그려져 글자 폭이 달라진다.
      check() 는 load() 를 먼저 하지 않으면 늘 false 다 — 한 번 당했다. */
-  await page.evaluate(async () => {
+  /* 크기는 인자로 넘긴다 — evaluate 안은 브라우저라 CARD 를 볼 수 없다 */
+  await page.evaluate(async (px) => {
     await Promise.all([
-      document.fonts.load('500 56px "Noto Sans KR"'),
-      document.fonts.load('600 21px "Noto Sans KR"'),
-      document.fonts.load('400 25px "Noto Sans KR"'),
+      document.fonts.load(`500 ${px.title}px "Noto Sans KR"`),
+      document.fonts.load(`600 ${px.tag}px "Noto Sans KR"`),
+      document.fonts.load(`400 ${px.sub}px "Noto Sans KR"`),
     ]);
     await document.fonts.ready;
-  });
-  if (!await page.evaluate(() => document.fonts.check('500 56px "Noto Sans KR"'))) {
+  }, { title: CARD.title_px, tag: CARD.tag_px, sub: CARD.sub_px });
+  if (!await page.evaluate((px) => document.fonts.check(`500 ${px}px "Noto Sans KR"`), CARD.title_px)) {
     await browser.close(); srv.close();
     throw new Error('Noto Sans KR 을 받지 못했습니다 — 대체 글꼴로 그려지므로 저장하지 않습니다');
   }
