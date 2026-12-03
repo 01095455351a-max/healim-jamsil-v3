@@ -32,4 +32,16 @@
   {{ if $lunch }}
   <div style="padding: 18px 26px; border-top: 1px solid #F1F3F2; font-size: 15px; line-height: 1.75; color: #4A4A44;">{{ partial "kr.html" $clinic.lunch_note }}</div>
   {{ end }}
+  {{/* 임시 휴진 — data/clinic.yaml 의 closure. hide_on 날짜가 되면 저절로
+       빠지므로 지우는 걸 잊어도 묵은 안내가 남지 않는다. 시간표를 보는
+       자리에서 바로 보여야 헛걸음을 막는다. */}}
+  {{/* now 를 변수에 담는다 — 괄호 안에서 now.Before 로 바로 부르면 Go 템플릿이
+       함수의 필드로 읽어 조건이 늘 거짓이 된다. 한 번 당했다. */}}
+  {{ $today := now }}
+  {{ with $clinic.closure }}{{ if and .text ($today.Before (time.AsTime .hide_on)) }}
+  <div style="padding: 18px 26px; border-top: 1px solid #F1F3F2; background: #FAF6EF; font-size: 15px; line-height: 1.75; color: #4A4A44;">
+    <span style="font-weight: 600; color: #001E2B;">{{ partial "kr.html" .text }}</span>{{ with .link }}
+    <a href="{{ . }}" style="margin-left: 8px; font-weight: 600; color: #0F7A7E; white-space: nowrap;" class="nav-link">자세히 →</a>{{ end }}
+  </div>
+  {{ end }}{{ end }}
 </div>
