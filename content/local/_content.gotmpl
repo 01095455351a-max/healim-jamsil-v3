@@ -4,7 +4,31 @@
 
      description 은 params 가 아니라 dict 의 윗단에 둬야 .Description 으로
      읽힌다 — params 에만 두면 사이트 기본 설명이 나간다(실제로 그랬다). */}}
+{{/* FAQPage 는 화면의 H2 세 개와 같은 질문을 쓴다(layouts/local/single.html).
+     구글은 구조화 데이터의 문답이 화면에 보이는 내용과 같기를 요구한다 —
+     그래서 답도 화면에 쓰는 바로 그 데이터에서 조립한다. 본문을 고치면
+     답도 따라 바뀌므로 두 곳이 어긋나지 않는다.
+
+     화면에 없는 질문은 넣지 않았다. 「무엇을 준비하면 되나요」는 이 쪽에
+     답이 없다(그 내용은 /first-visit/ 에 있다). */}}
+{{ $c := site.Data.clinic }}
+{{ $hours := slice }}
+{{ range $c.hours }}{{ $hours = $hours | append (printf "%s %s" .days .time) }}{{ end }}
+{{ $dx := delimit site.Data.diseases.order ", " }}
+
 {{ range site.Data.local.areas }}
+  {{ $area := . }}
+  {{/* 오시는 방법 — 화면의 items 를 그대로 이어 붙인다 */}}
+  {{ $how := slice }}
+  {{ range .items }}{{ $how = $how | append .text }}{{ end }}
+  {{ $faqs := slice
+      (dict "question" (printf "%s에서 해아림한의원 잠실점까지 어떻게 가나요?" .name)
+            "answer"   (printf "%s 이동시간은 출발 위치와 교통상황에 따라 달라지므로 지도 길찾기를 함께 확인해 주세요." (delimit $how " ")))
+      (dict "question" "어떤 증상으로 진료를 받을 수 있나요?"
+            "answer"   (printf "%s을 진료합니다. 각 질환 페이지에서 증상과 치료 방법을 보실 수 있습니다." $dx))
+      (dict "question" "진료시간과 위치는 어떻게 되나요?"
+            "answer"   (printf "%s입니다. 진료시간은 %s이며, %s" $c.address_line (delimit $hours " / ") $c.lunch_note))
+  }}
   {{ $.AddPage (dict
     "path"    .slug
     "kind"    "page"
@@ -15,7 +39,8 @@
       "title_seo"   .title_seo
       "description" .description
       "cta"         .cta
-      "area"        .
+      "area"        $area
+      "faqs"        $faqs
     )
     "content" (dict "mediaType" "text/markdown" "value" "")
   ) }}
