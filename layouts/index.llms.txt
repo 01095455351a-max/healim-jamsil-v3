@@ -11,7 +11,7 @@
 {{- $base := strings.TrimSuffix "/" site.BaseURL -}}
 # 해아림한의원 잠실점
 
-> 서울 송파구 잠실에 있는 한방신경정신과 한의원입니다. 틱장애·ADHD·공황장애·불안장애·우울장애·불면증·강박장애·자율신경실조증·다한증을 진료합니다. 한방신경정신과 전문의를 포함한 원장 2명이 질환을 나누어 봅니다.
+> 서울 송파구 잠실에 있는 한방신경정신과 한의원입니다. 틱장애·ADHD·공황장애·불안장애·우울장애·불면증·강박장애·자율신경실조증·다한증을 진료합니다. 한방신경정신과 전문의를 포함한 원장 2명이 진료하며, 담당 원장은 내원 후 환자 상태를 살펴 배정합니다.
 
 ## 기본 정보
 
@@ -41,6 +41,10 @@
 {{- $a := index site.Data.authors (path.BaseName .File.Path) -}}
 - [{{ .Title }}]({{ $base }}{{ .RelPermalink }}){{ with $a }}{{ with .role }}: {{ . }}{{ end }}{{ end }}
 {{ end }}
+- 예약할 때 원장을 지정하지 않아도 됩니다. 내원 후 상태에 맞춰 담당 원장이 배정됩니다.
+- 심리적 요인이 큰 경우에는 석선희 원장이 진료합니다.
+- 불면증과 자율신경실조증은 두 원장 모두 진료합니다.
+
 ## 원장 컬럼 ({{ len (where site.RegularPages "Section" "column") }}편)
 
 {{ range (where site.RegularPages "Section" "column").ByDate.Reverse -}}
