@@ -1,9 +1,18 @@
 {{/* 학술 논문 한 줄 — 항목마다 카드를 만들지 않고 papers-list 한 칸 안에 나열한다.
-     인자: 논문 항목 하나. 앞의 점은 컬럼 본문 목록과 같은 6px 민트 점을 쓴다. */}}
+
+     인자: dict
+       paper  논문 항목 하나
+       badge  제목 옆에 붙일 작은 표시. 없으면 안 붙는다(「제1저자」에 쓴다)
+
+     앞의 점은 컬럼 본문 목록과 같은 6px 민트 점을 쓴다. */}}
+{{- $p := .paper | default . -}}
 <div class="paper-row">
   <span style="flex: 0 0 6px; width: 6px; height: 6px; border-radius: 9999px; background: #22ABAF;"></span>
   <div style="min-width: 0;">
-    <div style="font-size: 15px; font-weight: 500; line-height: 1.6; color: #3A3A34; text-wrap: pretty;">{{ .title }}</div>
-    <div style="font-size: 13px; line-height: 1.6; color: #6F6B61; margin-top: 4px;">{{ .journal }}{{ with .citation }} {{ . }}{{ end }}</div>
+    <div style="font-size: 15px; font-weight: 500; line-height: 1.6; color: #3A3A34; text-wrap: pretty;">{{ $p.title }}</div>
+    <div style="font-size: 13px; line-height: 1.6; color: #6F6B61; margin-top: 4px;">{{ $p.journal }}{{ with $p.citation }} {{ . }}{{ end }}{{ with $p.authors }} · {{ . }}{{ end }}</div>
   </div>
+  {{- with .badge }}
+  <span style="flex: 0 0 auto; margin-left: auto; font-size: 12px; font-weight: 600; color: #0F7A7E; background: #E3FCF7; padding: 5px 10px; border-radius: 9999px; white-space: nowrap;">{{ . }}</span>
+  {{- end }}
 </div>

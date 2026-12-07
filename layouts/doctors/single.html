@@ -147,19 +147,28 @@
      권호·페이지·저자를 적어 두면 찾는 데 지장이 없다.
      data에 url을 넣으면 그때 링크로 바꾸면 된다. */}}
 {{ with $author.research }}{{ with .papers }}
-{{/* 처음에 보이는 편수. 나머지는 아래 「전체 연구 논문 보기」로 펼친다. */}}
-{{ $featured := 3 }}
+{{/* 제1저자와 공저를 갈라 보인다 — 「참여한」으로 묶으면 제1저자 논문과
+     4저자 논문이 같은 무게로 읽힌다. 가르는 일은 papers-split.html 이
+     데이터로 하고, 홈 의료진 카드도 같은 partial 을 쓴다. */}}
+{{ $sp := partial "papers-split.html" $author }}
+{{/* 제1저자 논문이 있으면 그것만 펴 두고 공저는 접는다. 없으면 예전처럼
+     앞 3편을 펴고 나머지를 접는다 — 논문을 가진 원장이 늘어도 레이아웃을
+     고칠 일이 없게 두 경우를 여기서 함께 다룬다. */}}
+{{ $open := $sp.first }}{{ $hidden := $sp.co }}{{ $more := printf "공저 논문 %d편 보기" (len $sp.co) }}{{ $head := printf "%s의 학술 논문" $author.name.display }}
+{{ if not $sp.first }}
+  {{ $open = first 3 $sp.co }}{{ $hidden = after 3 $sp.co }}{{ $more = "전체 연구 논문 보기" }}{{ $head = printf "%s이 참여한 학술 논문" $author.name.display }}
+{{ end }}
 <section id="papers" style="background: #FFFFFF; padding: 64px 0 0;">
   <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px;">
-    <h2 class="doc-h2">{{ $author.name.display }}이 참여한 학술 논문</h2>
+    <h2 class="doc-h2">{{ $head }}</h2>
     <div class="papers-list">
-      {{ range first $featured . }}{{ partial "paper-row.html" . }}{{ end }}
-      {{ if gt (len .) $featured }}
+      {{ range $open }}{{ partial "paper-row.html" (dict "paper" . "badge" (cond (gt (len $sp.first) 0) "제1저자" "")) }}{{ end }}
+      {{ with $hidden }}
       <input type="checkbox" id="papers-more-doctor" class="papers-toggle-input" />
       <div class="papers-more">
-        {{ range after $featured . }}{{ partial "paper-row.html" . }}{{ end }}
+        {{ range . }}{{ partial "paper-row.html" (dict "paper" .) }}{{ end }}
       </div>
-      <label for="papers-more-doctor" class="papers-toggle-label">전체 연구 논문 보기<span style="font-size: 12px;">↓</span></label>
+      <label for="papers-more-doctor" class="papers-toggle-label">{{ $more }}<span style="font-size: 12px;">↓</span></label>
       {{ end }}
     </div>
     <p style="font-size: 13px; line-height: 1.7; color: #6F6B61; margin: 16px 0 0;">{{ partial "kr.html" `학술 논문은 연구·보고 사실을 밝힌 것이며, 개별 환자의 치료 결과를 보장하지 않습니다.` }}</p>
