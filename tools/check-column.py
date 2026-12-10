@@ -148,6 +148,22 @@ def check(path, others):
                 "그 쌍은 “ ” 를 직접 쓰세요(Hugo 가 닫는 따옴표로 알아보지 못합니다)"
             )
 
+    # 굵게(**) 도 닫는 따옴표와 같은 규칙에 걸린다. 닫는 ** 바로 앞이 문장부호이고
+    # 뒤에 한글이 붙으면 마크다운이 그 자리를 닫는 표시로 보지 않아 ** 가 화면에
+    # 글자 그대로 남는다(「**0.60%**였고」·「**담열요심(痰熱擾心)**으로」). 앞이
+    # 한글·숫자면 괜찮고, 뒤에 공백이나 문장부호가 와도 괜찮다.
+    _bb = [m.start() for m in re.finditer(r"\*\*", body)]
+    for _i in range(0, len(_bb) - 1, 2):
+        _cl = _bb[_i + 1]
+        _before = body[_cl - 1] if _cl > 0 else " "
+        _after = body[_cl + 2] if _cl + 2 < len(body) else " "
+        if re.match(r"[가-힣]", _after) and re.match(r"[^\w\s]", _before):
+            err.append(
+                f"굵게 표시가 화면에 그대로 남습니다: **{body[_bb[_i] + 2:_cl][:20]}**{_after} — "
+                "굵게 범위를 한글이나 숫자로 끝내거나(괄호를 범위 밖으로 빼면 됩니다), "
+                "뒤에 공백·문장부호가 오게 해 주세요"
+            )
+
     for w in BANNED:
         if w in body or w in summary or any(w in str(f) for f in faqs):
             warn.append(f"의료광고 주의 표현 「{w}」이 있습니다 — 부정 맥락(「~할 수 없습니다」)인지 확인해 주세요")
