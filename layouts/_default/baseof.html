@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-{{ if site.Params.noindex }}<meta name="robots" content="noindex, nofollow" />{{ end }}
-<title>{{ if .IsHome }}{{ or site.Params.title_home .Site.Title }}{{ else }}{{ with .Params.title_seo }}{{ . }}{{ else }}{{ .Title }}{{ end }} | {{ .Site.Title }}{{ end }}</title>
+{{/* 검토 모드(hugo.yaml 의 params.noindex)면 전체를, 없는 주소 페이지(404)는
+     그것만 검색에서 뺀다. 404 에는 nofollow 를 붙이지 않는다 — 그 페이지에
+     둔 홈·질환·컬럼·오시는 길 링크는 따라가게 두는 편이 낫다. */}}
+{{ if site.Params.noindex }}<meta name="robots" content="noindex, nofollow" />{{ else if eq .Kind "404" }}<meta name="robots" content="noindex" />{{ end }}
+<title>{{ if eq .Kind "404" }}{{ or site.Params.title_404 .Title }} | {{ .Site.Title }}{{ else if .IsHome }}{{ or site.Params.title_home .Site.Title }}{{ else }}{{ with .Params.title_seo }}{{ . }}{{ else }}{{ .Title }}{{ end }} | {{ .Site.Title }}{{ end }}</title>
 {{/* 페이지 설명 — description이 없으면 summary를 쓴다. 컬럼 12편과 약관·방침은
      summary만 가지고 있어 그대로 두면 전부 사이트 기본 설명이 나간다. */}}
 {{- $desc := or .Description .Params.summary site.Params.description -}}
@@ -90,7 +93,10 @@
 <meta name="twitter:image:alt" content="{{ $ogAlt }}" />
 {{- end }}
 
-{{ partial "schema.html" . }}
+{{/* 없는 주소 페이지에는 붙이지 않는다 — 실제로 있는 페이지가 아닌데
+     WebPage·BreadcrumbList 를 적으면 구글에 없는 단계를 알리는 셈이 된다
+     (홈에 BreadcrumbList 를 넣지 않은 것과 같은 이유). */}}
+{{ if ne .Kind "404" }}{{ partial "schema.html" . }}{{ end }}
 {{ partial "analytics.html" . }}
 </head>
 <body>
