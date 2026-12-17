@@ -17,6 +17,7 @@
 
 - 상호: {{ $c.business_name }}
 - 주소: {{ $c.address_line }}
+- 지번 주소: {{ $c.address_jibun }}
 - 대표전화: {{ $c.phone_display }}
 - 교통: 지하철 2호선 잠실새내역 4번 출구 도보 3분, 9호선 종합운동장역 9번 출구 도보 5분
 {{ range $c.hours }}- 진료시간 {{ .days }}: {{ .time }}{{ with .note }} ({{ . }}){{ end }}

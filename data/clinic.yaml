@@ -41,6 +41,14 @@ network_site_url: "https://www.healim.com"
 network_handwritten_url: "https://www.healim.com/5-3"
 
 address_line: "서울특별시 송파구 올림픽로 102 서일빌딩 3층"
+# 지번 주소. 구글 비즈니스 프로필이 지번으로만 등록돼 있어 홈페이지에도 함께 적는다.
+# 아래 두 줄은 같은 곳을 가리킨다 — 하나를 고치면 다른 하나도 고친다.
+#   address_jibun       llms.txt 에 나가는 전체 형태
+#   address_jibun_line  주소 카드에 도로명 아래 한 줄로 붙는 형태(괄호까지 여기 둔다)
+# 문장 속에 주소를 넣는 자리(_partials/region-note.html)와 구조화 데이터의
+# PostalAddress 는 도로명만 쓴다 — 괄호가 문장 가운데 끼면 말이 안 된다.
+address_jibun: "서울특별시 송파구 잠실동 181-4 서일빌딩 3층"
+address_jibun_line: "(지번: 잠실동 181-4)"
 address_transit: "지하철 2호선 잠실새내역(4번 출구) 도보 3분<br />지하철 9호선 종합운동장역(9번 출구) 도보 5분<br />서일빌딩 뒤편 무료 주차장 이용 가능"
 map_lat: 37.5114327
 map_lng: 127.0819814
