@@ -1,0 +1,67 @@
+{{/* 넓은 화면의 떠다니는 상담 버튼 —— 950px 이상에서만 나온다(site.css).
+
+     좁은 화면에는 아래 고정 막대(quick-actions.html)가 이미 같은 몫을 해서
+     겹치면 통로가 두 개가 된다. 그래서 그 막대가 사라지는 폭에서만 켠다.
+
+     대화를 사이트 안에서 주고받지 않는다 — 이미 쓰는 카카오톡 채널·전화·
+     네이버 톡톡으로 넘긴다. 사이트가 글을 받지 않으므로 개인정보를 수집하지
+     않고, 외부 업체에 문의가 지나가지도 않는다(상담 신청 폼을 걷어낸 것과
+     같은 판단이다 — CLAUDE.md 「폐기한 것」).
+
+     여는 일은 체크박스+CSS 로 한다. 스크립트를 쓰지 않는다.
+     상호·전화·진료시간·채널 주소는 data/clinic.yaml 한 곳에서 읽는다.
+     임시 휴진 한 줄도 같은 파일의 closure 를 보고, hide_on 날짜가 되면
+     저절로 사라진다(hours-card.html 과 같은 규칙). */}}
+{{ $clinic := site.Data.clinic }}
+{{ $today := now }}
+<div class="fc">
+  <input type="checkbox" id="fc-open" class="fc-input" />
+
+  {{/* 펼쳐지는 판. 열기 단추보다 먼저 두어야 CSS 로 뒤의 단추 모양을 바꿀 수 있다. */}}
+  {{/* 모달이 아니라 그냥 펼쳐지는 판이라 role 은 region 으로 둔다 —
+       dialog 로 적으면 화면낭독기가 초점이 갇히는 창으로 알린다. */}}
+  <div class="fc-panel" role="region" aria-label="해아림한의원 잠실점 문의">
+    <div class="fc-head">
+      <div>
+        <div style="font-size: 17px; font-weight: 600; color: #FFFFFF;">{{ $clinic.business_name }}</div>
+        <div style="font-size: 13px; color: rgba(255,255,255,0.78); margin-top: 3px;">{{ partial "kr.html" `무엇이든 편하게 물어보세요.` }}</div>
+      </div>
+      <a href="/directions/#hours" style="font-size: 13px; font-weight: 600; color: #FFFFFF; white-space: nowrap;">진료시간 ›</a>
+    </div>
+
+    <div class="fc-body">
+      <div style="font-size: 13px; line-height: 1.75; color: #4A4A44;">
+        {{ range $clinic.hours }}<div><span style="display: inline-block; min-width: 92px; color: #6F6B61;">{{ .days }}</span>{{ .time }}{{ with .note }} <span style="color: #0F7A7E; font-weight: 600;">{{ . }}</span>{{ end }}</div>{{ end }}
+      </div>
+      {{ with $clinic.closure }}{{ if and .text ($today.Before (time.AsTime .hide_on)) }}
+      <div style="font-size: 13px; line-height: 1.7; color: #4A4A44; background: #FAF6EF; border-radius: 8px; padding: 10px 12px; margin-top: 12px;">
+        <span style="font-weight: 600; color: #001E2B;">{{ partial "kr.html" .text }}</span>
+      </div>
+      {{ end }}{{ end }}
+
+      <a class="fc-cta" href="{{ $clinic.kakao_chat_url | default $clinic.kakao_channel_url }}" target="_blank" rel="noopener"
+         aria-label="해아림한의원 잠실점 카카오톡으로 문의하기 (새 창)">
+        {{ partial "icon-chat.html" . }}<span>카카오톡으로 문의하기</span>
+      </a>
+
+      <div class="fc-sub">
+        <a href="{{ $clinic.phone_tel | safeURL }}" aria-label="해아림한의원 잠실점 전화하기 {{ $clinic.phone_display }}">
+          {{ partial "icon-tel.html" . }}<span>{{ $clinic.phone_display }}</span>
+        </a>
+        <a href="{{ $clinic.naver_talk_url }}" target="_blank" rel="noopener"
+           aria-label="해아림한의원 잠실점 네이버 톡톡 (새 창)">
+          <span>네이버 톡톡</span>
+        </a>
+      </div>
+
+      {{/* 받는 사람이 사람이라는 것과, 급할 때 갈 곳을 함께 적는다. */}}
+      <p style="font-size: 12px; line-height: 1.7; color: #6F6B61; margin: 14px 0 0;">{{ partial "kr.html" `진료시간에 순서대로 답변드립니다. 급하시면 전화 주세요.` }}</p>
+    </div>
+  </div>
+
+  {{/* 열기·닫기 단추. 판이 열리면 CSS 가 X 쪽을 보여 준다. */}}
+  <label for="fc-open" class="fc-btn" aria-label="문의 창 열기/닫기">
+    <span class="fc-btn-open">{{ partial "icon-chat.html" . }}<span>문의하기</span></span>
+    <span class="fc-btn-close" aria-hidden="true">✕</span>
+  </label>
+</div>

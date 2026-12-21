@@ -747,6 +747,81 @@ html:has(dialog[open]), html:has(dialog[open]) body { overflow: hidden; }
   .qa-label { font-size: 13px; }
 }
 
+/* ── 넓은 화면의 떠다니는 상담 버튼 (_partials/float-contact.html) ──
+   좁은 화면에는 위의 .qa 막대가 같은 몫을 하므로 그것이 사라지는
+   950px 이상에서만 켠다. 두 가지가 같이 뜨면 통로가 두 개가 된다.
+
+   여닫기는 체크박스 하나로 한다 — 스크립트를 쓰지 않는다.
+   겹침 — sticky 헤더가 z-index 20, .qa 가 15 다. 여기서는 16 을 써서
+   헤더 아래, 막대 위에 둔다(둘이 같이 뜨는 폭은 없지만 값은 갈라 둔다).
+   치료 방법 팝업(<dialog>)은 브라우저 최상위 레이어라 늘 위에 뜬다. */
+
+.fc { display: none; }
+.fc-input { position: absolute; opacity: 0; pointer-events: none; }
+
+@media (min-width: 950px) {
+  .fc { display: block; position: fixed; right: 24px; bottom: 24px; z-index: 16; }
+
+  /* 열기 단추 */
+  .fc-btn {
+    position: relative; margin-left: auto;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 52px; padding: 0 22px; border-radius: 9999px;
+    background: #0F7A7E; color: #FFFFFF;
+    font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer;
+    box-shadow: rgba(0,30,43,0.18) 0px 6px 18px 0px;
+    transition: background 170ms, box-shadow 170ms, transform 170ms;
+  }
+  .fc-btn:hover { background: #0C6568; box-shadow: rgba(0,30,43,0.24) 0px 8px 22px 0px; transform: translateY(-1px); }
+  /* 키보드로 열 때 — 초점은 감춰 둔 체크박스가 받으므로 단추에 테를 그린다. */
+  .fc-input:focus-visible ~ .fc-btn { outline: 3px solid #22ABAF; outline-offset: 2px; }
+  .fc-btn svg { width: 19px; height: 19px; flex: 0 0 19px; }
+  .fc-btn-open { display: flex; align-items: center; gap: 8px; }
+  .fc-btn-close { display: none; font-size: 17px; line-height: 1; }
+  /* 열려 있으면 동그란 닫기 단추로 바뀐다 */
+  .fc-input:checked ~ .fc-btn { padding: 0; width: 52px; }
+  .fc-input:checked ~ .fc-btn .fc-btn-open { display: none; }
+  .fc-input:checked ~ .fc-btn .fc-btn-close { display: block; }
+
+  /* 펼쳐지는 판 */
+  .fc-panel {
+    position: absolute; right: 0; bottom: 64px; width: 320px;
+    background: #FFFFFF; border: 1px solid #E8EDEB; border-radius: 16px; overflow: hidden;
+    box-shadow: rgba(0,30,43,0.16) 0px 12px 32px 0px;
+    opacity: 0; visibility: hidden; transform: translateY(8px);
+    transition: opacity 170ms, transform 170ms, visibility 170ms;
+  }
+  .fc-input:checked ~ .fc-panel { opacity: 1; visibility: visible; transform: translateY(0); }
+
+  .fc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px; background: #0F7A7E; }
+  .fc-body { padding: 18px 20px 20px; }
+
+  .fc-cta {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 16px; padding: 14px 18px; border-radius: 9999px;
+    background: #FEE500; color: #3C1E1E; font-size: 15px; font-weight: 600;
+    transition: background 170ms;
+  }
+  .fc-cta:hover { background: #F2DA00; color: #3C1E1E; }
+  .fc-cta svg { width: 18px; height: 18px; flex: 0 0 18px; }
+
+  .fc-sub { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .fc-sub > a {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 11px 10px; border: 1px solid #C1C7C6; border-radius: 9999px;
+    font-size: 14px; font-weight: 600; color: #001E2B; white-space: nowrap;
+    transition: border-color 170ms, background 170ms;
+  }
+  .fc-sub > a:hover { border-color: #0F7A7E; background: #F4F9F8; color: #001E2B; }
+  .fc-sub svg { width: 16px; height: 16px; flex: 0 0 16px; }
+
+  /* 치료 방법 팝업이 열려 있는 동안에는 감춘다 — 팝업은 브라우저 최상위
+     레이어라 이 단추 위에 뜨고, 뒤의 어두운 막이 눌러도 반응하지 않게
+     막는다. 그대로 두면 눌리는 단추처럼 보이기만 한다.
+     (모바일 메뉴가 열리면 .qa 를 내리는 것과 같은 방식이다.) */
+  body:has(dialog[open]) .fc { display: none; }
+}
+
 /* ── 원장 상세페이지 ──────────────────────────────────────────
    구조: 01 프로필 · 02 주요 진료분야 · 03 이야기 · 04 약력
          05 논문·전문활동 · 06 관련 질환(02에 포함) · 07 컬럼 · 08 예약 */
