@@ -20,7 +20,7 @@
   {{/* 펼쳐지는 판. 열기 단추보다 먼저 두어야 CSS 로 뒤의 단추 모양을 바꿀 수 있다. */}}
   {{/* 모달이 아니라 그냥 펼쳐지는 판이라 role 은 region 으로 둔다 —
        dialog 로 적으면 화면낭독기가 초점이 갇히는 창으로 알린다. */}}
-  <div class="fc-panel" role="region" aria-label="해아림한의원 잠실점 문의">
+  <div class="fc-panel" role="region" aria-label="해아림한의원 잠실점 예약·문의">
     <div class="fc-head">
       <div>
         <div style="font-size: 17px; font-weight: 600; color: #FFFFFF;">{{ $clinic.business_name }}</div>
@@ -38,6 +38,15 @@
         <span style="font-weight: 600; color: #001E2B;">{{ partial "kr.html" .text }}</span>
       </div>
       {{ end }}{{ end }}
+
+      {{/* 예약을 맨 위에 둔다 — 아래 고정 막대(quick-actions.html)와 같은
+           차례이고, 초진은 예약이 먼저다. 주소는 예약 전용인 naver_booking_url
+           이다(길찾기·지도용 naver_place_url 과 다르다 — clinic.yaml 참고).
+           색은 각 서비스의 브랜드 색 그대로 쓴다. */}}
+      <a class="fc-cta fc-cta-book" href="{{ $clinic.naver_booking_url }}" target="_blank" rel="noopener"
+         aria-label="해아림한의원 잠실점 네이버 예약하기 (새 창)">
+        {{ partial "icon-book.html" . }}<span>네이버 예약</span>
+      </a>
 
       <a class="fc-cta" href="{{ $clinic.kakao_chat_url | default $clinic.kakao_channel_url }}" target="_blank" rel="noopener"
          aria-label="해아림한의원 잠실점 카카오톡으로 문의하기 (새 창)">
@@ -60,8 +69,8 @@
   </div>
 
   {{/* 열기·닫기 단추. 판이 열리면 CSS 가 X 쪽을 보여 준다. */}}
-  <label for="fc-open" class="fc-btn" aria-label="문의 창 열기/닫기">
-    <span class="fc-btn-open">{{ partial "icon-chat.html" . }}<span>문의하기</span></span>
+  <label for="fc-open" class="fc-btn" aria-label="예약·문의 창 열기/닫기">
+    <span class="fc-btn-open">{{ partial "icon-chat.html" . }}<span>예약·문의</span></span>
     <span class="fc-btn-close" aria-hidden="true">✕</span>
   </label>
 </div>

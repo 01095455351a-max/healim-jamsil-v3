@@ -804,6 +804,11 @@ html:has(dialog[open]), html:has(dialog[open]) body { overflow: hidden; }
   }
   .fc-cta:hover { background: #F2DA00; color: #3C1E1E; }
   .fc-cta svg { width: 18px; height: 18px; flex: 0 0 18px; }
+  /* 예약만 네이버 초록을 쓴다 — 헤더·홈·아래 막대와 같은 규칙이다.
+     위아래로 붙으므로 둘째 단추의 윗여백을 좁힌다. */
+  .fc-cta-book { background: #03C75A; color: #FFFFFF; }
+  .fc-cta-book:hover { background: #02B350; color: #FFFFFF; }
+  .fc-cta-book + .fc-cta { margin-top: 8px; }
 
   .fc-sub { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
   .fc-sub > a {
